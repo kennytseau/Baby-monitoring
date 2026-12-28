@@ -60,6 +60,7 @@
 }
 
 /* ---------- Base ---------- */
+/* Every control is at least 44pt tall, Apple's minimum for a reliable tap */
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 html {
@@ -87,6 +88,21 @@ button, a, label, summary, input, select, textarea {
 button, .quick-btn, .chip-btn, .tabbar a, .seg button, summary {
   -webkit-user-select: none;
   user-select: none;
+  /* No link-preview or copy menu from a long press on a control */
+  -webkit-touch-callout: none;
+}
+/*
+ * A tap has to be seen to land at once, so every button, tab and summary dips
+ * as it is pressed — new ones included, with no class to remember. iOS Safari
+ * only shows :active when the page listens for touches, which main.tsx does.
+ * Short enough that a quick tap still shows it.
+ */
+button, .tabbar a, summary {
+  transition: transform 80ms ease-out, filter 80ms ease-out;
+}
+button:not(:disabled):active, .tabbar a:active, summary:active {
+  transform: scale(0.96);
+  filter: brightness(0.92);
 }
 h1, h2, h3, h4 { margin: 0; line-height: 1.25; }
 p { margin: 0; }
@@ -199,12 +215,11 @@ input, select, textarea { font: inherit; color: inherit; }
   font-weight: 600;
   font-size: 0.95rem;
 }
-.btn:active { transform: scale(0.98); }
 .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn-primary:disabled { opacity: 0.5; cursor: default; }
 .btn-ghost { background: transparent; border-color: transparent; color: var(--accent-text); }
 .btn-danger { color: #b3423a; border-color: transparent; background: transparent; }
-.btn-sm { padding: 6px 12px; font-size: 0.85rem; min-height: 40px; }
+.btn-sm { padding: 6px 12px; font-size: 0.85rem; min-height: 44px; }
 .btn-block { width: 100%; }
 .quick-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 10px; }
 .quick-btn {
@@ -290,7 +305,7 @@ input, select, textarea { font: inherit; color: inherit; }
   background: transparent;
   border-radius: 8px;
   padding: 8px 6px;
-  min-height: 42px;
+  min-height: 44px;
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--text-muted);
@@ -319,7 +334,7 @@ input, select, textarea { font: inherit; color: inherit; }
   padding: 12px 0;
 }
 .milestone-check {
-  width: 40px; height: 40px;
+  width: 44px; height: 44px;
   border-radius: 50%;
   border: 2px solid var(--border);
   background: var(--surface);
@@ -483,6 +498,18 @@ a { color: var(--accent-text); }
   border-left: 3px solid var(--accent);
 }
 
+/*
+ * A day of the log is a long run of rows and a timeline strip, and a week of
+ * them is about 27 screens. Days off screen are skipped until they scroll
+ * near, so the page opens without laying all of it out (Safari 18 and up;
+ * older browsers draw everything, as before). "auto" keeps a day's real
+ * height once it has been drawn, so the scroll bar does not jump.
+ */
+.log-day {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1800px;
+}
+
 /* ---------- Timing highlights ---------- */
 /*
  * Light yellow from half an hour before an expected wind-down, feed or change
@@ -641,7 +668,7 @@ a { color: var(--accent-text); }
   background: var(--surface);
   border-radius: 999px;
   padding: 5px 4px;
-  min-height: 42px;
+  min-height: 44px;
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--text-muted);

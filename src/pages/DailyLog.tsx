@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { startTransition, useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useAppState, usePronouns } from '../hooks/useAppState'
 import { useNow } from '../hooks/useNow'
@@ -80,6 +80,8 @@ type TimelineRow = { kind: 'entry'; id: string; time: string; entry: LogEntry } 
  * to be redrawn on every tap, so earlier days load on request.
  */
 const DAYS_PER_PAGE = 7
+/** Days drawn before the rest of the page, so opening the tab is quick */
+const FIRST_PAINT_DAYS = 2
 
 export function DailyLog() {
   const { state, addLog, updateLog, deleteLog } = useAppState()
@@ -144,16 +146,23 @@ export function DailyLog() {
       windowsByDay.set(day, list)
     }
 
-    return [...dayNames]
-      .sort((a, b) => b.localeCompare(a))
-      .map((day) => {
-        const rows: TimelineRow[] = [
-          ...(byDay.get(day) ?? []).map((entry) => ({ kind: 'entry' as const, id: entry.id, time: entry.time, entry })),
-          ...(windowsByDay.get(day) ?? []),
-        ]
-        return { day, rows: sortedByTime(rows) }
-      })
+    return { names: [...dayNames].sort((a, b) => b.localeCompare(a)), byDay, windowsByDay }
   }, [state.log, now])
+
+  // Rows, strips and totals only for the days on screen: months of history
+  // need not be sorted and re-read every time this page opens or ticks over
+  // Today and yesterday paint first, so the tab answers the tap at once; the
+  // rest of the week follows straight after, in the background
+  const [settled, setSettled] = useState(false)
+  useEffect(() => startTransition(() => setSettled(true)), [])
+  const shown = days.names.slice(0, settled ? dayCount : Math.min(FIRST_PAINT_DAYS, dayCount))
+  const shownLog = useMemo(() => {
+    if (shown.length === 0) return []
+    const from = dayWindow(shown[shown.length - 1]).from.getTime()
+    return state.log.filter(
+      (e) => Date.parse(e.time) >= from || (e.type === 'sleep' && (!e.endTime || Date.parse(e.endTime) > from)),
+    )
+  }, [state.log, shown.length, shown[shown.length - 1]])
 
   function resetForm() {
     setFormOpen(false)
@@ -481,16 +490,19 @@ export function DailyLog() {
         </section>
       )}
 
-      {days.length === 0 && upcoming.length === 0 && (
+      {days.names.length === 0 && upcoming.length === 0 && (
         <div className="empty">Nothing logged yet — the buttons above make it a one-tap job.</div>
       )}
 
-      {days.slice(0, dayCount).map(({ day, rows }) => {
-        // Worked out only for the days on screen; a long history is not redrawn every tick
+      {shown.map((day) => {
+        const rows: TimelineRow[] = sortedByTime([
+          ...(days.byDay.get(day) ?? []).map((entry) => ({ kind: 'entry' as const, id: entry.id, time: entry.time, entry })),
+          ...(days.windowsByDay.get(day) ?? []),
+        ])
         const window = dayWindow(day)
-        const entries = entriesWithin(state.log, window, now)
+        const entries = entriesWithin(shownLog, window, now)
         return (
-          <section key={day} className="stack">
+          <section key={day} className="stack log-day">
             <div className="day-divider">{formatDayLabel(day)}</div>
             <DayTimeline day={day} entries={entries} now={now} />
             <DayTotalsCard totals={dayTotals(entries, now, window)} />
@@ -518,9 +530,9 @@ export function DailyLog() {
         )
       })}
 
-      {days.length > dayCount && (
+      {days.names.length > dayCount && (
         <button className="btn btn-block" onClick={() => setDayCount((n) => n + DAYS_PER_PAGE)}>
-          Show earlier days ({days.length - dayCount} more)
+          Show earlier days ({days.names.length - dayCount} more)
         </button>
       )}
     </main>

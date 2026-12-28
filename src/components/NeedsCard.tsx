@@ -1,9 +1,8 @@
-import { useMemo } from 'react'
 import { useAppState, usePronouns } from '../hooks/useAppState'
 import { useNow } from '../hooks/useNow'
+import { useCatchUpTips } from '../hooks/usePatterns'
 import { forecastNeeds, timingOf, type Need, type NeedsForecast } from '../lib/needs'
 import { formatDuration, withPronouns } from '../lib/format'
-import { catchUpTips } from '../lib/trends'
 import type { Sex } from '../lib/types'
 
 /** "1 h 53 m" is one word to a reader, so do not let it wrap across two lines */
@@ -21,7 +20,7 @@ export function NeedsCard() {
   const p = usePronouns()
   const now = useNow(30_000)
   const forecast = forecastNeeds(state.log, now)
-  const milk = useMemo(() => catchUpTips(state.log, now).find((tip) => tip.kind === 'milk'), [state.log, now])
+  const milk = useCatchUpTips().find((tip) => tip.kind === 'milk')
 
   if (forecast.reason) {
     return (
