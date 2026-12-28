@@ -48,3 +48,5 @@
   - Saves already render as transitions (`useAppState`), and every `button` gets the shared pressed style, so new controls need neither.
   - Long lists: draw the first screen first, and use `content-visibility` for the rest (see `.log-day`).
   - Respect the safe-area insets for the Dynamic Island and home indicator.
+  - Every control is at least 44pt tall.
+  - The offline service worker is generated from each build (`vite.config.ts`), so new pages and files are picked up with no changes. Don't make the app depend on files outside the build to start.
