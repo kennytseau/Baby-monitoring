@@ -489,7 +489,15 @@ deployment keeps serving until a new one succeeds.
 
 - **Vite + React + TypeScript**, React Router for the tab navigation
 - Plain CSS design system in `src/styles/global.css` (mobile-first, automatic
-  light/dark mode)
+  light/dark mode). Built for recent iPhones:
+  - every control is at least 44pt tall, and every button dips when pressed;
+  - it keeps clear of the Dynamic Island and the home indicator;
+  - taps paint within about 100 ms even on a months-long log.
+- **Opens offline.** A service worker, written at build time by `vite.config.ts`,
+  keeps the app's own files on the phone, so it opens at once with no network
+  (in flight mode, or roaming abroad). It caches no data, and sync requests go
+  straight to the network. A new version downloads in the background and takes
+  over the next time the app is opened fresh.
 - Hand-rolled SVG growth charts (`src/components/GrowthChart.tsx`) — no chart
   library
 - All state in a single versioned `localStorage` document

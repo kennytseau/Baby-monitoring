@@ -60,6 +60,7 @@
 }
 
 /* ---------- Base ---------- */
+/* Every control is at least 44pt tall, Apple's minimum for a reliable tap */
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 html {
@@ -218,7 +219,7 @@ input, select, textarea { font: inherit; color: inherit; }
 .btn-primary:disabled { opacity: 0.5; cursor: default; }
 .btn-ghost { background: transparent; border-color: transparent; color: var(--accent-text); }
 .btn-danger { color: #b3423a; border-color: transparent; background: transparent; }
-.btn-sm { padding: 6px 12px; font-size: 0.85rem; min-height: 40px; }
+.btn-sm { padding: 6px 12px; font-size: 0.85rem; min-height: 44px; }
 .btn-block { width: 100%; }
 .quick-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 10px; }
 .quick-btn {
@@ -304,7 +305,7 @@ input, select, textarea { font: inherit; color: inherit; }
   background: transparent;
   border-radius: 8px;
   padding: 8px 6px;
-  min-height: 42px;
+  min-height: 44px;
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--text-muted);
@@ -333,7 +334,7 @@ input, select, textarea { font: inherit; color: inherit; }
   padding: 12px 0;
 }
 .milestone-check {
-  width: 40px; height: 40px;
+  width: 44px; height: 44px;
   border-radius: 50%;
   border: 2px solid var(--border);
   background: var(--surface);
@@ -667,7 +668,7 @@ a { color: var(--accent-text); }
   background: var(--surface);
   border-radius: 999px;
   padding: 5px 4px;
-  min-height: 42px;
+  min-height: 44px;
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--text-muted);
