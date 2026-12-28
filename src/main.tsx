@@ -5,6 +5,10 @@ import { AppStateProvider } from './hooks/useAppState'
 import App from './App'
 import './styles/global.css'
 
+// iOS Safari shows the pressed look (:active) only when the page listens for
+// touches; this listener does nothing else, and being passive never delays a scroll.
+document.addEventListener('touchstart', () => {}, { passive: true })
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AppStateProvider>

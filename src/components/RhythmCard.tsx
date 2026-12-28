@@ -1,11 +1,9 @@
-import { useMemo } from 'react'
 import { useAppState, usePronouns } from '../hooks/useAppState'
 import { useNow } from '../hooks/useNow'
-import { usePatterns } from '../hooks/usePatterns'
+import { useCatchUpTips, usePatterns } from '../hooks/usePatterns'
 import { forecastRhythm } from '../lib/rhythm'
 import { sleepHistoryDays } from '../lib/changes'
 import { timingOf } from '../lib/needs'
-import { catchUpTips } from '../lib/trends'
 import { formatDuration, formatTime } from '../lib/format'
 
 /** Closer than this and "in about 3 minutes" is a precision the data does not have */
@@ -25,10 +23,7 @@ export function RhythmCard() {
   const historyDays = sleepHistoryDays(usePatterns().changes)
   const forecast = forecastRhythm(state.log, now, historyDays)
   // Milk has its own place, under the feed in "Might be due"
-  const tips = useMemo(
-    () => catchUpTips(state.log, now).filter((tip) => tip.kind !== 'milk'),
-    [state.log, now],
-  )
+  const tips = useCatchUpTips().filter((tip) => tip.kind !== 'milk')
 
   if (forecast.reason) {
     return (

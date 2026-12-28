@@ -66,6 +66,17 @@ export function dailySummaries(
 ): DaySummary[] {
   const today = toISODate(now)
   const summaries: DaySummary[] = []
+  // Only what can reach the oldest day asked for: the days are re-read for
+  // every card and every tap, and the whole log is months long. A sleep that
+  // started earlier still counts if it ran into the range or is still going.
+  const oldest = new Date(now)
+  oldest.setDate(oldest.getDate() - (days - 1))
+  const from = dayWindow(toISODate(oldest)).from.getTime()
+  const inRange = log.filter(
+    (e) =>
+      Date.parse(e.time) >= from ||
+      (e.type === 'sleep' && (!e.endTime || Date.parse(e.endTime) > from)),
+  )
   for (let back = 0; back < days; back += 1) {
     const date = new Date(now)
     date.setDate(date.getDate() - back)
@@ -78,7 +89,7 @@ export function dailySummaries(
       window.to = new Date(window.from)
       window.to.setHours(now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds())
     }
-    const entries = entriesWithin(log, window, now)
+    const entries = entriesWithin(inRange, window, now)
     const naps = entries.filter((e): e is SleepEntry => e.type === 'sleep' && isNap(e))
     summaries.push({
       day,

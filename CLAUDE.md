@@ -41,3 +41,10 @@
 ## Conventions
 - The app is private and offline-first: data stays on the device unless the user deploys the sync worker. Don't add analytics, third-party trackers, or accounts.
 - Keep the README feature list in sync when adding or changing a user-facing feature.
+- Phone-first, for recent iPhones. A tap should paint within about 100 ms on Home with a months-long log, even with the CPU slowed 4×.
+  - Read the whole log once: derive heavy data through `perMinute` in `src/hooks/usePatterns.ts`, not per card.
+  - Narrow to the days on screen before scanning entries.
+  - Use `useNow` for the time, never a timer of the component's own.
+  - Saves already render as transitions (`useAppState`), and every `button` gets the shared pressed style, so new controls need neither.
+  - Long lists: draw the first screen first, and use `content-visibility` for the rest (see `.log-day`).
+  - Respect the safe-area insets for the Dynamic Island and home indicator.
